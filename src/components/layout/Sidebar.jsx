@@ -21,59 +21,62 @@ import {
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';
-import { USER_ROLES } from '../../utils/constants';
 
 const drawerWidth = 280;
 
 const Sidebar = ({ open, onClose }) => {
   const navigate = useNavigate();
   const location = useLocation();
-  const { hasRole, hasAnyRole } = useAuth();
+  const auth = useAuth();
+  console.log('User data:', auth.user);
+  console.log('Is Admin:', auth.hasRole('ADMIN'));
+  console.log('Is Org Owner:', auth.hasRole('ORGANIZATION_OWNER'));
+  console.log('Is Regular User:', !auth.user?.isAdmin && !auth.user?.isOrgOwner);
 
   const menuItems = [
-    {
-      text: 'Dashboard',
-      icon: <Dashboard />,
-      path: '/dashboard',
-      roles: [USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER, USER_ROLES.REGULAR_USER],
-    },
-    {
-      text: 'Campaigns',
-      icon: <Campaign />,
-      path: '/campaigns',
-      roles: [USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER, USER_ROLES.REGULAR_USER],
-    },
-    {
-      text: 'Donations',
-      icon: <Volunteer />,
-      path: '/donations',
-      roles: [USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER, USER_ROLES.REGULAR_USER],
-    },
-    {
-      text: 'Organizations',
-      icon: <Business />,
-      path: '/organizations',
-      roles: [USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER],
-    },
-    {
-      text: 'Collaborations',
-      icon: <People />,
-      path: '/collaborations',
-      roles: [USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER],
-    },
-    {
-      text: 'Analytics',
-      icon: <Analytics />,
-      path: '/analytics',
-      roles: [USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER],
-    },
-    {
-      text: 'Settings',
-      icon: <Settings />,
-      path: '/settings',
-      roles: [USER_ROLES.ADMIN],
-    },
-  ];
+  {
+    text: 'Dashboard',
+    icon: <Dashboard />,
+    path: '/dashboard',
+    roles: ['ADMIN', 'ORGANIZATION_OWNER', 'REGULAR_USER'], // Todos pueden ver
+  },
+  {
+    text: 'Campaigns',
+    icon: <Campaign />,
+    path: '/campaigns',
+    roles: ['ADMIN', 'ORGANIZATION_OWNER', 'REGULAR_USER'], // Todos pueden ver
+  },
+  {
+    text: 'Donations',
+    icon: <Volunteer />,
+    path: '/donations',
+    roles: ['ADMIN', 'ORGANIZATION_OWNER'], // Solo admin y org owner
+  },
+  {
+    text: 'Organizations',
+    icon: <Business />,
+    path: '/organizations',
+    roles: ['ADMIN'], // Solo admin
+  },
+  {
+    text: 'Collaborations',
+    icon: <People />,
+    path: '/collaborations',
+    roles: ['ADMIN', 'ORGANIZATION_OWNER'], // Admin y org owner
+  },
+  {
+    text: 'Analytics',
+    icon: <Analytics />,
+    path: '/analytics',
+    roles: ['ADMIN', 'ORGANIZATION_OWNER'], // Admin y org owner
+  },
+  {
+    text: 'Settings',
+    icon: <Settings />,
+    path: '/settings',
+    roles: ['ADMIN'], // Solo admin
+  },
+];
 
   const handleNavigation = (path) => {
     navigate(path);
@@ -93,7 +96,11 @@ const Sidebar = ({ open, onClose }) => {
       <Divider />
       <List>
         {menuItems
-          .filter(item => hasAnyRole(item.roles))
+    .filter(item => {
+      const shouldShow = auth.hasAnyRole(item.roles);
+      console.log(`Item ${item.text} should show:`, shouldShow);
+      return shouldShow;
+    })
           .map((item) => (
             <ListItem key={item.text} disablePadding>
               <ListItemButton

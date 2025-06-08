@@ -20,13 +20,20 @@ const authReducer = (state, action) => {
         error: null,
       };
     case 'LOGIN_SUCCESS':
+      console.log('Dispatching LOGIN_SUCCESS with payload:', action.payload);
       return {
         ...state,
-        user: action.payload.user,
+        user: {
+          id: action.payload.user.id,
+          nombre: action.payload.user.nombre,
+          email: action.payload.user.email,
+          isAdmin: action.payload.user.isAdmin,
+          isOrgOwner: action.payload.user.isOrgOwner
+        },
         token: action.payload.token,
         isAuthenticated: true,
         isLoading: false,
-        error: null,
+        error: null
       };
     case 'LOGIN_FAILURE':
       return {
@@ -67,14 +74,21 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       const token = localStorage.getItem('token');
+      console.log('Initializing auth, token exists:', !!token);
       if (token) {
         try {
           const user = await authService.getCurrentUser();
+          console.log('User fetched:', user); // Agrega este log
+        
+        if (!user) {
+          throw new Error('No user data received');
+        }
           dispatch({
             type: 'LOGIN_SUCCESS',
             payload: { user, token },
           });
         } catch (error) {
+          console.error('Auth initialization error:', error);
           localStorage.removeItem('token');
           dispatch({ type: 'LOGOUT' });
         }
@@ -90,16 +104,26 @@ export const AuthProvider = ({ children }) => {
     dispatch({ type: 'LOGIN_START' });
     try {
       const response = await authService.login(credentials);
+      console.log('Login successful, response:', response); // Agrega este log
+      
+      if (!response.token || !response.user) {
+        throw new Error('Invalid response from server');
+      }
+      
       localStorage.setItem('token', response.token);
       dispatch({
         type: 'LOGIN_SUCCESS',
-        payload: response,
+        payload: {
+          token: response.token,
+          user: response.user // Asegúrate que esto contiene los datos correctos
+        }
       });
       return response;
     } catch (error) {
+      console.error('Login error:', error);
       dispatch({
         type: 'LOGIN_FAILURE',
-        payload: error.response?.data?.message || 'Login failed',
+        payload: error.response?.data?.message || error.message || 'Login failed',
       });
       throw error;
     }
@@ -133,13 +157,26 @@ export const AuthProvider = ({ children }) => {
     dispatch({ type: 'CLEAR_ERROR' });
   };
 
-  const hasRole = (role) => {
-    return state.user?.rol === role;
-  };
+  const hasRole = (requiredRole) => {
+  if (!state.user || !state.user.isAdmin || !state.user.isOrgOwner) return false;
+  
+  switch (requiredRole) {
+    case 'ADMIN':
+      return Boolean(state.user.isAdmin);
+    case 'ORGANIZATION_OWNER':
+      return Boolean(state.user.isOrgOwner);
+    case 'REGULAR_USER':
+      return !state.user.isAdmin && !state.user.isOrgOwner;
+    default:
+      return false;
+  }
+};
 
-  const hasAnyRole = (roles) => {
-    return roles.includes(state.user?.rol);
-  };
+const hasAnyRole = (requiredRoles) => {
+  if (!state.user) return false;
+  return requiredRoles.some(role => hasRole(role));
+};
+
 
   const value = {
     ...state,

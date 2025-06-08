@@ -2,9 +2,19 @@ import api from './api';
 
 export const authService = {
   async login(credentials) {
-    const response = await api.post('/auth/login', credentials);
-    return response.data;
-  },
+  const response = await api.post('/auth/login', credentials);
+  console.log('Login response:', response.data); // Agrega este log
+  return {
+    token: response.data.token,
+    user: {
+      id: response.data.id,
+      nombre: response.data.nombre,
+      email: response.data.email,
+      isAdmin: response.data.isAdmin,
+      isOrgOwner: response.data.isOrgOwner
+    }
+  };
+},
 
   async register(userData) {
     const response = await api.post('/auth/register', userData);
