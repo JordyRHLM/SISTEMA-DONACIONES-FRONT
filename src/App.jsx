@@ -35,145 +35,102 @@ function App() {
         <AuthProvider>
           <Router>
             <Routes>
-              {/* Public Routes */}
+              {/* Rutas Públicas */}
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/unauthorized" element={<Layout><div>No autorizado - No tienes permiso para acceder a esta página</div></Layout>} />
               
-              {/* Protected Routes */}
+              {/* Rutas Protegidas - Acceso para todos los usuarios autenticados por defecto */}
               <Route
                 path="/dashboard"
                 element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <DashboardPage />
-                    </Layout>
+                  <ProtectedRoute roles={[USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER, USER_ROLES.REGULAR_USER]}>
+                    <Layout><DashboardPage /></Layout>
                   </ProtectedRoute>
                 }
               />
-              
-              {/* Profile Routes */}
               <Route
                 path="/profile"
                 element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <ProfilePage />
-                    </Layout>
+                  <ProtectedRoute> {/* Por defecto, cualquier usuario autenticado */}
+                    <Layout><ProfilePage /></Layout>
                   </ProtectedRoute>
                 }
               />
-              
-              {/* Campaigns Routes */}
               <Route
                 path="/campaigns"
                 element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <CampaignsPage />
-                    </Layout>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/campaigns/create"
-                element={
-                  <ProtectedRoute roles={[USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER]}>
-                    <Layout>
-                      <CreateCampaignPage />
-                    </Layout>
+                  <ProtectedRoute> {/* Por defecto, cualquier usuario autenticado */}
+                    <Layout><CampaignsPage /></Layout>
                   </ProtectedRoute>
                 }
               />
               <Route
                 path="/campaigns/:id"
                 element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <CampaignDetailPage />
-                    </Layout>
+                  <ProtectedRoute> {/* Por defecto, cualquier usuario autenticado */}
+                    <Layout><CampaignDetailPage /></Layout>
                   </ProtectedRoute>
                 }
               />
-              
-              {/* Donations Routes */}
               <Route
                 path="/donations"
                 element={
-                  <ProtectedRoute>
-                    <Layout>
-                      <DonationsPage />
-                    </Layout>
+                  <ProtectedRoute> {/* Por defecto, cualquier usuario autenticado */}
+                    <Layout><DonationsPage /></Layout>
                   </ProtectedRoute>
                 }
               />
-              
-              {/* Organizations Routes */}
+
+              {/* Rutas Protegidas con Roles Específicos */}
+              <Route
+                path="/campaigns/create"
+                element={
+                  <ProtectedRoute roles={[USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER]}>
+                    <Layout><CreateCampaignPage /></Layout>
+                  </ProtectedRoute>
+                }
+              />
               <Route
                 path="/organizations"
                 element={
                   <ProtectedRoute roles={[USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER]}>
-                    <Layout>
-                      <OrganizationsPage />
-                    </Layout>
+                    <Layout><OrganizationsPage /></Layout>
                   </ProtectedRoute>
                 }
               />
-              
-              {/* Collaborations Routes */}
               <Route
                 path="/collaborations"
                 element={
                   <ProtectedRoute roles={[USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER]}>
-                    <Layout>
-                      <CollaborationsPage />
-                    </Layout>
+                    <Layout><CollaborationsPage /></Layout>
                   </ProtectedRoute>
                 }
               />
-              
-              {/* Analytics Routes */}
               <Route
                 path="/analytics"
                 element={
                   <ProtectedRoute roles={[USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER]}>
-                    <Layout>
-                      <AnalyticsPage />
-                    </Layout>
+                    <Layout><AnalyticsPage /></Layout>
                   </ProtectedRoute>
                 }
               />
-              
-              {/* Settings Routes */}
               <Route
                 path="/settings"
                 element={
                   <ProtectedRoute roles={[USER_ROLES.ADMIN]}>
-                    <Layout>
-                      <SettingsPage />
-                    </Layout>
+                    <Layout><SettingsPage /></Layout>
                   </ProtectedRoute>
                 }
               />
               
-              {/* Unauthorized Route */}
-              <Route
-                path="/unauthorized"
-                element={
-                  <Layout>
-                    <div>Unauthorized - You don't have permission to access this page</div>
-                  </Layout>
-                }
-              />
-              
-              {/* Default Redirect */}
-              <Route path="/" element={<Navigate to="/dashboard\" replace />} />
-              
-              {/* 404 Route */}
+              {/* Rutas de Redirección y 404 */}
+              <Route path="/" element={<Navigate to="/dashboard" replace />} />
               <Route
                 path="*"
                 element={
                   <Layout>
-                    <div>Page Not Found</div>
+                    <div>Página No Encontrada</div>
                   </Layout>
                 }
               />

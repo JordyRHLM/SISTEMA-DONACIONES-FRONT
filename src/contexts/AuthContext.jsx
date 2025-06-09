@@ -7,7 +7,7 @@ const initialState = {
   user: null,
   token: localStorage.getItem('token'),
   isAuthenticated: false,
-  isLoading: true,
+  isLoading: true, 
   error: null,
 };
 
@@ -20,20 +20,13 @@ const authReducer = (state, action) => {
         error: null,
       };
     case 'LOGIN_SUCCESS':
-      console.log('Dispatching LOGIN_SUCCESS with payload:', action.payload);
       return {
         ...state,
-        user: {
-          id: action.payload.user.id,
-          nombre: action.payload.user.nombre,
-          email: action.payload.user.email,
-          isAdmin: action.payload.user.isAdmin,
-          isOrgOwner: action.payload.user.isOrgOwner
-        },
+        user: action.payload.user, 
         token: action.payload.token,
         isAuthenticated: true,
         isLoading: false,
-        error: null
+        error: null,
       };
     case 'LOGIN_FAILURE':
       return {
@@ -74,26 +67,24 @@ export const AuthProvider = ({ children }) => {
   useEffect(() => {
     const initializeAuth = async () => {
       const token = localStorage.getItem('token');
-      console.log('Initializing auth, token exists:', !!token);
       if (token) {
         try {
           const user = await authService.getCurrentUser();
-          console.log('User fetched:', user); // Agrega este log
-        
-        if (!user) {
-          throw new Error('No user data received');
-        }
+
+          if (!user) {
+            throw new Error('No se recibieron datos de usuario.');
+          }
           dispatch({
             type: 'LOGIN_SUCCESS',
             payload: { user, token },
           });
         } catch (error) {
-          console.error('Auth initialization error:', error);
+          console.error('Error durante la inicialización de autenticación:', error);
           localStorage.removeItem('token');
           dispatch({ type: 'LOGOUT' });
         }
       } else {
-        dispatch({ type: 'SET_LOADING', payload: false });
+        dispatch({ type: 'SET_LOADING', payload: false }); 
       }
     };
 
@@ -104,28 +95,26 @@ export const AuthProvider = ({ children }) => {
     dispatch({ type: 'LOGIN_START' });
     try {
       const response = await authService.login(credentials);
-      console.log('Login successful, response:', response); // Agrega este log
-      
       if (!response.token || !response.user) {
-        throw new Error('Invalid response from server');
+        throw new Error('Respuesta inválida del servidor: falta token o datos de usuario.');
       }
-      
+
       localStorage.setItem('token', response.token);
       dispatch({
         type: 'LOGIN_SUCCESS',
         payload: {
           token: response.token,
-          user: response.user // Asegúrate que esto contiene los datos correctos
+          user: response.user 
         }
       });
       return response;
     } catch (error) {
-      console.error('Login error:', error);
+      console.error('Error en el login:', error);
       dispatch({
         type: 'LOGIN_FAILURE',
-        payload: error.response?.data?.message || error.message || 'Login failed',
+        payload: error.response?.data?.message || error.message || 'Login fallido',
       });
-      throw error;
+      throw error; 
     }
   };
 
@@ -133,16 +122,25 @@ export const AuthProvider = ({ children }) => {
     dispatch({ type: 'LOGIN_START' });
     try {
       const response = await authService.register(userData);
+
+      if (!response.token || !response.user) {
+        throw new Error('Respuesta inválida del servidor: falta token o datos de usuario.');
+      }
+
       localStorage.setItem('token', response.token);
       dispatch({
         type: 'LOGIN_SUCCESS',
-        payload: response,
+        payload: {
+          token: response.token,
+          user: response.user
+        }
       });
       return response;
     } catch (error) {
+      console.error('Error en el registro:', error);
       dispatch({
         type: 'LOGIN_FAILURE',
-        payload: error.response?.data?.message || 'Registration failed',
+        payload: error.response?.data?.message || error.message || 'Registro fallido',
       });
       throw error;
     }
@@ -158,24 +156,28 @@ export const AuthProvider = ({ children }) => {
   };
 
   const hasRole = (requiredRole) => {
-  if (!state.user || !state.user.isAdmin || !state.user.isOrgOwner) return false;
-  
-  switch (requiredRole) {
-    case 'ADMIN':
-      return Boolean(state.user.isAdmin);
-    case 'ORGANIZATION_OWNER':
-      return Boolean(state.user.isOrgOwner);
-    case 'REGULAR_USER':
-      return !state.user.isAdmin && !state.user.isOrgOwner;
-    default:
+    if (!state.user) {
       return false;
-  }
-};
+    }
 
-const hasAnyRole = (requiredRoles) => {
-  if (!state.user) return false;
-  return requiredRoles.some(role => hasRole(role));
-};
+    switch (requiredRole) {
+      case 'ADMIN':
+        return Boolean(state.user.isAdmin);
+      case 'ORGANIZATION_OWNER':
+        return Boolean(state.user.isOrgOwner);
+      case 'REGULAR_USER':
+        return !state.user.isAdmin && !state.user.isOrgOwner;
+      default:
+        return false;
+    }
+  };
+
+  const hasAnyRole = (requiredRoles) => {
+    if (!state.user || state.isLoading) { 
+      return false;
+    }
+    return requiredRoles.some(role => hasRole(role));
+  };
 
 
   const value = {
