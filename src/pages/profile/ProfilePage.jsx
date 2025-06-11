@@ -9,11 +9,7 @@ import {
   Grid,
   Avatar,
   Divider,
-  Alert,
-  FormControl,
-  InputLabel,
-  Select,
-  MenuItem,
+  Alert
 } from '@mui/material';
 import { Person, Save, Edit } from '@mui/icons-material';
 import { useFormik } from 'formik';
@@ -21,7 +17,7 @@ import * as yup from 'yup';
 import { useAuth } from '../../contexts/AuthContext';
 import { useAsyncAction } from '../../hooks/useApi';
 import { authService } from '../../services/authService';
-import { USER_ROLES } from '../../utils/constants';
+
 
 const validationSchema = yup.object({
   nombre: yup
@@ -31,11 +27,7 @@ const validationSchema = yup.object({
   email: yup
     .string('Enter your email')
     .email('Enter a valid email')
-    .required('Email is required'),
-  telefono: yup
-    .string('Enter your phone number')
-    .matches(/^[0-9+\-\s()]+$/, 'Enter a valid phone number')
-    .required('Phone number is required'),
+    .required('Email is required')
 });
 
 const ProfilePage = () => {
@@ -48,7 +40,8 @@ const ProfilePage = () => {
       nombre: user?.nombre || '',
       email: user?.email || '',
       telefono: user?.telefono || '',
-      rol: user?.rol || '',
+      isAdmin: user?.isAdmin || '',
+      isOrgOwner: user?.isOrgOwner || ''
     },
     validationSchema,
     onSubmit: async (values) => {
@@ -173,33 +166,14 @@ const ProfilePage = () => {
                   </Grid>
 
                   <Grid item xs={12}>
-                    <TextField
-                      fullWidth
-                      id="telefono"
-                      name="telefono"
-                      label="Phone Number"
-                      value={formik.values.telefono}
-                      onChange={formik.handleChange}
-                      error={formik.touched.telefono && Boolean(formik.errors.telefono)}
-                      helperText={formik.touched.telefono && formik.errors.telefono}
-                      disabled={!editing}
-                    />
-                  </Grid>
-
-                  <Grid item xs={12}>
-                    <FormControl fullWidth disabled>
-                      <InputLabel>Role</InputLabel>
-                      <Select
-                        value={formik.values.rol}
-                        label="Role"
-                      >
-                        {Object.values(USER_ROLES).map(role => (
-                          <MenuItem key={role} value={role}>
-                            {role.replace('_', ' ')}
-                          </MenuItem>
-                        ))}
-                      </Select>
-                    </FormControl>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                      <Typography variant="body1">
+                        <strong>Admin:</strong> {formik.values.isAdmin ? 'Yes' : 'No'}
+                      </Typography>
+                      <Typography variant="body1">
+                        <strong>Organization Owner:</strong> {formik.values.isOrgOwner ? 'Yes' : 'No'}
+                      </Typography>
+                    </Box>
                   </Grid>
                 </Grid>
 
@@ -264,6 +238,7 @@ const ProfilePage = () => {
             </CardContent>
           </Card>
         </Grid>
+
       </Grid>
     </Box>
   );

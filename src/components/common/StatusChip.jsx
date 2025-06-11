@@ -2,8 +2,8 @@ import React from 'react';
 import { Chip } from '@mui/material';
 import { STATUS_COLORS } from '../../utils/constants';
 
-const StatusChip = ({ status, variant = 'filled', size = 'small' }) => {
-  const color = STATUS_COLORS[status] || 'default';
+const StatusChip = ({ status, variant = 'filled', size = 'small',}) => {
+  const color = STATUS_COLORS[status] || '#9e9e9e';
   
   return (
     <Chip

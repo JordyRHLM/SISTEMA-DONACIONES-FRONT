@@ -113,197 +113,210 @@ const CreateCampaignPage = () => {
   };
 
   return (
-    <Box>
-      <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
-        <IconButton onClick={() => navigate('/campaigns')} sx={{ mr: 2 }}>
-          <ArrowBack />
-        </IconButton>
-        <Typography variant="h4" component="h1" fontWeight="bold">
-          Create New Campaign
-        </Typography>
-      </Box>
+    <Box
+      sx={{
+        minHeight: '100vh',
+        minWidth: '100vw',
+        p: { xs: 2, sm: 4 },
+        boxSizing: 'border-box',
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+      }}
+    >
+      <Box sx={{ width: '100%', maxWidth: '1400px' }}>
+        {/* Todo el contenido actual */}
+        <Box sx={{ display: 'flex', alignItems: 'center', mb: 4 }}>
+          <IconButton onClick={() => navigate('/campaigns')} sx={{ mr: 2 }}>
+            <ArrowBack />
+          </IconButton>
+          <Typography variant="h4" component="h1" fontWeight="bold">
+            Create New Campaign
+          </Typography>
+        </Box>
 
-      {error && (
-        <Alert severity="error" sx={{ mb: 3 }}>
-          {error}
-        </Alert>
-      )}
+        {error && (
+          <Alert severity="error" sx={{ mb: 3 }}>
+            {error}
+          </Alert>
+        )}
 
-      <form onSubmit={formik.handleSubmit}>
-        <Grid container spacing={3}>
-          <Grid item xs={12} md={8}>
-            <Card>
-              <CardContent>
-                <Typography variant="h6" gutterBottom>
-                  Campaign Details
-                </Typography>
-
-                <TextField
-                  fullWidth
-                  id="titulo"
-                  name="titulo"
-                  label="Campaign Title"
-                  value={formik.values.titulo}
-                  onChange={formik.handleChange}
-                  error={formik.touched.titulo && Boolean(formik.errors.titulo)}
-                  helperText={formik.touched.titulo && formik.errors.titulo}
-                  margin="normal"
-                />
-
-                <TextField
-                  fullWidth
-                  id="descripcion"
-                  name="descripcion"
-                  label="Description"
-                  multiline
-                  rows={6}
-                  value={formik.values.descripcion}
-                  onChange={formik.handleChange}
-                  error={formik.touched.descripcion && Boolean(formik.errors.descripcion)}
-                  helperText={formik.touched.descripcion && formik.errors.descripcion}
-                  margin="normal"
-                />
-
-                <Grid container spacing={2} sx={{ mt: 2 }}>
-                  <Grid item xs={12} md={6}>
-                    <TextField
-                      fullWidth
-                      id="objetivo"
-                      name="objetivo"
-                      label="Target Amount ($)"
-                      type="number"
-                      value={formik.values.objetivo}
-                      onChange={formik.handleChange}
-                      error={formik.touched.objetivo && Boolean(formik.errors.objetivo)}
-                      helperText={formik.touched.objetivo && formik.errors.objetivo}
-                    />
-                  </Grid>
-                  <Grid item xs={12} md={6}>
-                    <TextField
-                      fullWidth
-                      id="fechaFin"
-                      name="fechaFin"
-                      label="End Date"
-                      type="date"
-                      value={formik.values.fechaFin}
-                      onChange={formik.handleChange}
-                      error={formik.touched.fechaFin && Boolean(formik.errors.fechaFin)}
-                      helperText={formik.touched.fechaFin && formik.errors.fechaFin}
-                      InputLabelProps={{ shrink: true }}
-                    />
-                  </Grid>
-                </Grid>
-              </CardContent>
-            </Card>
-
-            {/* Items Section */}
-            <Card sx={{ mt: 3 }}>
-              <CardContent>
-                <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
-                  <Typography variant="h6">
-                    Items Needed (Optional)
+        <form onSubmit={formik.handleSubmit}>
+          <Grid container spacing={3}>
+            <Grid item xs={12} md={8}>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" gutterBottom>
+                    Campaign Details
                   </Typography>
-                  <Button
-                    startIcon={<Add />}
-                    onClick={handleAddItem}
-                    variant="outlined"
-                  >
-                    Add Item
-                  </Button>
-                </Box>
 
-                {formik.values.items.map((item, index) => (
-                  <Card key={index} variant="outlined" sx={{ mb: 2, p: 2 }}>
-                    <Grid container spacing={2} alignItems="center">
-                      <Grid item xs={12} md={4}>
-                        <TextField
-                          fullWidth
-                          label="Item Name"
-                          value={item.nombre}
-                          onChange={(e) => handleItemChange(index, 'nombre', e.target.value)}
-                        />
-                      </Grid>
-                      <Grid item xs={12} md={2}>
-                        <TextField
-                          fullWidth
-                          label="Quantity"
-                          type="number"
-                          value={item.cantidad}
-                          onChange={(e) => handleItemChange(index, 'cantidad', parseInt(e.target.value))}
-                        />
-                      </Grid>
-                      <Grid item xs={12} md={5}>
-                        <TextField
-                          fullWidth
-                          label="Description"
-                          value={item.descripcion}
-                          onChange={(e) => handleItemChange(index, 'descripcion', e.target.value)}
-                        />
-                      </Grid>
-                      <Grid item xs={12} md={1}>
-                        <IconButton
-                          onClick={() => handleRemoveItem(index)}
-                          color="error"
-                        >
-                          <Delete />
-                        </IconButton>
-                      </Grid>
+                  <TextField
+                    fullWidth
+                    id="titulo"
+                    name="titulo"
+                    label="Campaign Title"
+                    value={formik.values.titulo}
+                    onChange={formik.handleChange}
+                    error={formik.touched.titulo && Boolean(formik.errors.titulo)}
+                    helperText={formik.touched.titulo && formik.errors.titulo}
+                    margin="normal"
+                  />
+
+                  <TextField
+                    fullWidth
+                    id="descripcion"
+                    name="descripcion"
+                    label="Description"
+                    multiline
+                    rows={6}
+                    value={formik.values.descripcion}
+                    onChange={formik.handleChange}
+                    error={formik.touched.descripcion && Boolean(formik.errors.descripcion)}
+                    helperText={formik.touched.descripcion && formik.errors.descripcion}
+                    margin="normal"
+                  />
+
+                  <Grid container spacing={2} sx={{ mt: 2 }}>
+                    <Grid item xs={12} md={6}>
+                      <TextField
+                        fullWidth
+                        id="objetivo"
+                        name="objetivo"
+                        label="Target Amount ($)"
+                        type="number"
+                        value={formik.values.objetivo}
+                        onChange={formik.handleChange}
+                        error={formik.touched.objetivo && Boolean(formik.errors.objetivo)}
+                        helperText={formik.touched.objetivo && formik.errors.objetivo}
+                      />
                     </Grid>
-                  </Card>
-                ))}
+                    <Grid item xs={12} md={6}>
+                      <TextField
+                        fullWidth
+                        id="fechaFin"
+                        name="fechaFin"
+                        label="End Date"
+                        type="date"
+                        value={formik.values.fechaFin}
+                        onChange={formik.handleChange}
+                        error={formik.touched.fechaFin && Boolean(formik.errors.fechaFin)}
+                        helperText={formik.touched.fechaFin && formik.errors.fechaFin}
+                        InputLabelProps={{ shrink: true }}
+                      />
+                    </Grid>
+                  </Grid>
+                </CardContent>
+              </Card>
 
-                {formik.values.items.length === 0 && (
-                  <Box sx={{ textAlign: 'center', py: 4, color: 'text.secondary' }}>
-                    <Typography variant="body2">
-                      No items added yet. Click "Add Item" to specify needed materials.
+              {/* Items Section */}
+              <Card sx={{ mt: 3 }}>
+                <CardContent>
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
+                    <Typography variant="h6">
+                      Items Needed (Optional)
                     </Typography>
+                    <Button
+                      startIcon={<Add />}
+                      onClick={handleAddItem}
+                      variant="outlined"
+                    >
+                      Add Item
+                    </Button>
                   </Box>
-                )}
-              </CardContent>
-            </Card>
-          </Grid>
 
-          <Grid item xs={12} md={4}>
-            <Card>
-              <CardContent>
-                <Typography variant="h6" gutterBottom>
-                  Donation Settings
-                </Typography>
-
-                <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
-                  Select which types of donations you'll accept:
-                </Typography>
-
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
-                  {Object.entries(DONATION_TYPES).map(([key, value]) => (
-                    <Chip
-                      key={value}
-                      label={key.replace('_', ' ')}
-                      color={formik.values.tiposDonacionPermitidos.includes(value) ? 'primary' : 'default'}
-                      variant={formik.values.tiposDonacionPermitidos.includes(value) ? 'filled' : 'outlined'}
-                      onClick={() => handleDonationTypeToggle(value)}
-                      sx={{ justifyContent: 'flex-start' }}
-                    />
+                  {formik.values.items.map((item, index) => (
+                    <Card key={index} variant="outlined" sx={{ mb: 2, p: 2 }}>
+                      <Grid container spacing={2} alignItems="center">
+                        <Grid item xs={12} md={4}>
+                          <TextField
+                            fullWidth
+                            label="Item Name"
+                            value={item.nombre}
+                            onChange={(e) => handleItemChange(index, 'nombre', e.target.value)}
+                          />
+                        </Grid>
+                        <Grid item xs={12} md={2}>
+                          <TextField
+                            fullWidth
+                            label="Quantity"
+                            type="number"
+                            value={item.cantidad}
+                            onChange={(e) => handleItemChange(index, 'cantidad', parseInt(e.target.value))}
+                          />
+                        </Grid>
+                        <Grid item xs={12} md={5}>
+                          <TextField
+                            fullWidth
+                            label="Description"
+                            value={item.descripcion}
+                            onChange={(e) => handleItemChange(index, 'descripcion', e.target.value)}
+                          />
+                        </Grid>
+                        <Grid item xs={12} md={1}>
+                          <IconButton
+                            onClick={() => handleRemoveItem(index)}
+                            color="error"
+                          >
+                            <Delete />
+                          </IconButton>
+                        </Grid>
+                      </Grid>
+                    </Card>
                   ))}
-                </Box>
-              </CardContent>
-            </Card>
 
-            <Box sx={{ mt: 3 }}>
-              <Button
-                type="submit"
-                variant="contained"
-                fullWidth
-                size="large"
-                startIcon={<Save />}
-                disabled={loading}
-              >
-                {loading ? 'Creating...' : 'Create Campaign'}
-              </Button>
-            </Box>
+                  {formik.values.items.length === 0 && (
+                    <Box sx={{ textAlign: 'center', py: 4, color: 'text.secondary' }}>
+                      <Typography variant="body2">
+                        No items added yet. Click "Add Item" to specify needed materials.
+                      </Typography>
+                    </Box>
+                  )}
+                </CardContent>
+              </Card>
+            </Grid>
+
+            <Grid item xs={12} md={4}>
+              <Card>
+                <CardContent>
+                  <Typography variant="h6" gutterBottom>
+                    Donation Settings
+                  </Typography>
+
+                  <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
+                    Select which types of donations you'll accept:
+                  </Typography>
+
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    {Object.entries(DONATION_TYPES).map(([key, value]) => (
+                      <Chip
+                        key={value}
+                        label={key.replace('_', ' ')}
+                        color={formik.values.tiposDonacionPermitidos.includes(value) ? 'primary' : 'default'}
+                        variant={formik.values.tiposDonacionPermitidos.includes(value) ? 'filled' : 'outlined'}
+                        onClick={() => handleDonationTypeToggle(value)}
+                        sx={{ justifyContent: 'flex-start' }}
+                      />
+                    ))}
+                  </Box>
+                </CardContent>
+              </Card>
+
+              <Box sx={{ mt: 3 }}>
+                <Button
+                  type="submit"
+                  variant="contained"
+                  fullWidth
+                  size="large"
+                  startIcon={<Save />}
+                  disabled={loading}
+                >
+                  {loading ? 'Creating...' : 'Create Campaign'}
+                </Button>
+              </Box>
+            </Grid>
           </Grid>
-        </Grid>
-      </form>
+        </form>
+      </Box>
     </Box>
   );
 };

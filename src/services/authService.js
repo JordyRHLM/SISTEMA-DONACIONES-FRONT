@@ -8,7 +8,7 @@ export const authService = {
     token: response.data.token,
     user: {
       id: response.data.id,
-      nombre: response.data.nombre,
+      nombre: response.data.name,
       email: response.data.email,
       isAdmin: response.data.isAdmin,
       isOrgOwner: response.data.isOrgOwner
@@ -22,7 +22,7 @@ export const authService = {
   },
 
   async getCurrentUser() {
-    const response = await api.get('/auth/me');
+    const response = await api.get('/usuarios/me'); // <-- Cambiado aquí
     return response.data;
   },
 

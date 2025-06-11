@@ -13,10 +13,9 @@ import {
   FormControl,
   InputLabel,
   LinearProgress,
-  Chip,
   IconButton,
   Menu,
-  Dialog,
+  Chip
 } from '@mui/material';
 import {
   Add,
@@ -113,7 +112,12 @@ const CampaignsPage = () => {
             </IconButton>
           </Box>
 
-          <StatusChip status={campaign.estado} sx={{ mb: 2 }} />
+          <Chip 
+            label={campaign.estado} 
+            color="success" 
+            size="small"
+            sx={{ mb: 2 }}
+          />
 
           <Typography variant="body2" color="text.secondary" sx={{ mb: 2 }}>
             {campaign.descripcion?.substring(0, 120)}...
@@ -145,9 +149,9 @@ const CampaignsPage = () => {
               </Typography>
             )}
           </Box>
-
+            
           <Typography variant="caption" color="text.secondary" sx={{ mt: 1, display: 'block' }}>
-            Created: {formatDate(campaign.fechaCreacion)}
+            Created: {formatDate(campaign.createdAt)}
           </Typography>
         </CardContent>
 

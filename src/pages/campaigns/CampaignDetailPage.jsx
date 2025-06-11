@@ -7,7 +7,6 @@ import {
   Typography,
   Button,
   LinearProgress,
-  Chip,
   Dialog,
   DialogTitle,
   DialogContent,
@@ -28,13 +27,11 @@ import {
 } from '@mui/material';
 import {
   Share,
-  Favorite,
   Edit,
   VolunteerActivism,
   Person,
   Business,
-  CalendarToday,
-  TrendingUp,
+  CalendarToday
 } from '@mui/icons-material';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useAuth } from '../../contexts/AuthContext';

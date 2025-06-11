@@ -12,13 +12,9 @@ import {
   DialogTitle,
   DialogContent,
   DialogActions,
-  Select,
-  MenuItem,
-  FormControl,
-  InputLabel,
   IconButton,
   Menu,
-  Chip,
+  MenuItem,
   Avatar,
 } from '@mui/material';
 import {
@@ -43,25 +39,17 @@ import StatusChip from '../../components/common/StatusChip';
 import LoadingSpinner from '../../components/common/LoadingSpinner';
 import ErrorMessage from '../../components/common/ErrorMessage';
 
+const ESTADOS = [
+  { value: 'PENDIENTE', label: 'Pendiente' },
+  { value: 'APROBADA', label: 'Aprobada' },
+  { value: 'RECHAZADA', label: 'Rechazada' },
+  // Agrega más si tu backend los soporta
+];
+
 const validationSchema = yup.object({
-  nombre: yup
-    .string('Enter organization name')
-    .min(3, 'Name should be at least 3 characters')
-    .required('Name is required'),
-  descripcion: yup
-    .string('Enter description')
-    .min(20, 'Description should be at least 20 characters')
-    .required('Description is required'),
-  direccion: yup
-    .string('Enter address')
-    .required('Address is required'),
-  telefono: yup
-    .string('Enter phone number')
-    .matches(/^[0-9+\-\s()]+$/, 'Enter a valid phone number')
-    .required('Phone number is required'),
-  sitioWeb: yup
-    .string('Enter website URL')
-    .url('Enter a valid URL'),
+  nombre: yup.string().required('Name is required'),
+  descripcion: yup.string().required('Description is required'),
+  estado: yup.string().oneOf(ESTADOS.map(e => e.value)),
 });
 
 const OrganizationsPage = () => {
@@ -71,6 +59,7 @@ const OrganizationsPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [anchorEl, setAnchorEl] = useState(null);
   const [selectedOrg, setSelectedOrg] = useState(null);
+  const [detailsOrg, setDetailsOrg] = useState(null);
 
   const { data: organizations, loading, error, refetch } = useApi(
     () => organizationService.getOrganizations({ search: searchTerm }),
@@ -85,26 +74,30 @@ const OrganizationsPage = () => {
     initialValues: {
       nombre: '',
       descripcion: '',
-      direccion: '',
-      telefono: '',
-      sitioWeb: '',
+      estado: 'PENDIENTE',
     },
     validationSchema,
     onSubmit: async (values) => {
       try {
         if (editingOrg) {
           await updateOrganization(async () => {
-            await organizationService.updateOrganization(editingOrg.id, values);
+            await organizationService.updateOrganization(editingOrg.id, {
+              nombre: values.nombre,
+              descripcion: values.descripcion,
+              estado: values.estado,
+              owner_id: editingOrg.owner_id,
+            });
           });
         } else {
           await createOrganization(async () => {
             await organizationService.createOrganization({
-              ...values,
-              propietario: user.id,
+              nombre: values.nombre,
+              descripcion: values.descripcion,
+              estado: 'PENDIENTE',
+              owner_id: user.id,
             });
           });
         }
-        
         handleCloseDialog();
         refetch();
       } catch (error) {
@@ -116,9 +109,17 @@ const OrganizationsPage = () => {
   const handleOpenDialog = (org = null) => {
     setEditingOrg(org);
     if (org) {
-      formik.setValues(org);
+      formik.setValues({
+        nombre: org.nombre || '',
+        descripcion: org.descripcion || '',
+        estado: org.estado || 'PENDIENTE',
+      });
     } else {
-      formik.resetForm();
+      formik.setValues({
+        nombre: '',
+        descripcion: '',
+        estado: 'PENDIENTE',
+      });
     }
     setDialogOpen(true);
   };
@@ -149,11 +150,12 @@ const OrganizationsPage = () => {
     }
   };
 
-  const handleDelete = async () => {
+  const handleDelete = async (orgToDelete = null) => {
+    const org = orgToDelete || selectedOrg;
     if (window.confirm('Are you sure you want to delete this organization?')) {
       try {
         await deleteOrganization(async () => {
-          await organizationService.deleteOrganization(selectedOrg.id);
+          await organizationService.deleteOrganization(org.id);
         });
         refetch();
       } catch (error) {
@@ -161,6 +163,7 @@ const OrganizationsPage = () => {
       }
     }
     handleMenuClose();
+    setDetailsOrg(null);
   };
 
   const OrganizationCard = ({ organization }) => (
@@ -210,7 +213,7 @@ const OrganizationsPage = () => {
       </CardContent>
 
       <CardActions>
-        <Button size="small" startIcon={<Visibility />}>
+        <Button size="small" startIcon={<Visibility />} onClick={() => setDetailsOrg(organization)}>
           View Details
         </Button>
         {(hasRole(USER_ROLES.ADMIN) || user?.id === organization.propietario) && (
@@ -285,7 +288,7 @@ const OrganizationsPage = () => {
       )}
 
       {/* Create/Edit Dialog */}
-      <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="md" fullWidth>
+      <Dialog open={dialogOpen} onClose={handleCloseDialog} maxWidth="sm" fullWidth>
         <DialogTitle>
           {editingOrg ? 'Edit Organization' : 'Create New Organization'}
         </DialogTitle>
@@ -295,14 +298,13 @@ const OrganizationsPage = () => {
               fullWidth
               id="nombre"
               name="nombre"
-              label="Organization Name"
+              label="Name"
               value={formik.values.nombre}
               onChange={formik.handleChange}
               error={formik.touched.nombre && Boolean(formik.errors.nombre)}
               helperText={formik.touched.nombre && formik.errors.nombre}
               margin="normal"
             />
-
             <TextField
               fullWidth
               id="descripcion"
@@ -316,45 +318,24 @@ const OrganizationsPage = () => {
               helperText={formik.touched.descripcion && formik.errors.descripcion}
               margin="normal"
             />
-
-            <TextField
-              fullWidth
-              id="direccion"
-              name="direccion"
-              label="Address"
-              value={formik.values.direccion}
-              onChange={formik.handleChange}
-              error={formik.touched.direccion && Boolean(formik.errors.direccion)}
-              helperText={formik.touched.direccion && formik.errors.direccion}
-              margin="normal"
-            />
-
-            <Grid container spacing={2} sx={{ mt: 1 }}>
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  id="telefono"
-                  name="telefono"
-                  label="Phone Number"
-                  value={formik.values.telefono}
-                  onChange={formik.handleChange}
-                  error={formik.touched.telefono && Boolean(formik.errors.telefono)}
-                  helperText={formik.touched.telefono && formik.errors.telefono}
-                />
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <TextField
-                  fullWidth
-                  id="sitioWeb"
-                  name="sitioWeb"
-                  label="Website URL"
-                  value={formik.values.sitioWeb}
-                  onChange={formik.handleChange}
-                  error={formik.touched.sitioWeb && Boolean(formik.errors.sitioWeb)}
-                  helperText={formik.touched.sitioWeb && formik.errors.sitioWeb}
-                />
-              </Grid>
-            </Grid>
+            {editingOrg && (
+              <TextField
+                select
+                fullWidth
+                id="estado"
+                name="estado"
+                label="Estado"
+                value={formik.values.estado}
+                onChange={formik.handleChange}
+                margin="normal"
+              >
+                {ESTADOS.map((option) => (
+                  <MenuItem key={option.value} value={option.value}>
+                    {option.label}
+                  </MenuItem>
+                ))}
+              </TextField>
+            )}
           </DialogContent>
           <DialogActions>
             <Button onClick={handleCloseDialog}>Cancel</Button>
@@ -369,13 +350,68 @@ const OrganizationsPage = () => {
         </form>
       </Dialog>
 
+      {/* Details Dialog */}
+      <Dialog open={!!detailsOrg} onClose={() => setDetailsOrg(null)} maxWidth="sm" fullWidth>
+        <DialogTitle>Organization Details</DialogTitle>
+        <DialogContent dividers>
+          {detailsOrg && (
+            <>
+              <Typography variant="h6">{detailsOrg.nombre}</Typography>
+              <Typography variant="subtitle2" color="text.secondary" sx={{ mb: 2 }}>
+                Estado: <StatusChip status={detailsOrg.estado} size="small" />
+              </Typography>
+              <Typography variant="body1" sx={{ mb: 2 }}>{detailsOrg.descripcion}</Typography>
+              <Typography variant="caption" color="text.secondary" display="block">
+                Address: {detailsOrg.direccion}
+              </Typography>
+              <Typography variant="caption" color="text.secondary" display="block">
+                Phone: {detailsOrg.telefono}
+              </Typography>
+              {detailsOrg.sitioWeb && (
+                <Typography variant="caption" color="text.secondary" display="block">
+                  Website: {detailsOrg.sitioWeb}
+                </Typography>
+              )}
+              <Typography variant="caption" color="text.secondary" display="block">
+                Created: {formatDate(detailsOrg.fechaCreacion)}
+              </Typography>
+            </>
+          )}
+        </DialogContent>
+        <DialogActions>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<Edit />}
+            onClick={() => {
+              handleOpenDialog(detailsOrg);
+              setDetailsOrg(null);
+            }}
+          >
+            Editar
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            startIcon={<Delete />}
+            onClick={() => handleDelete(detailsOrg)}
+          >
+            Eliminar
+          </Button>
+          <Button onClick={() => setDetailsOrg(null)}>Cerrar</Button>
+        </DialogActions>
+      </Dialog>
+
       {/* Action Menu */}
       <Menu
         anchorEl={anchorEl}
         open={Boolean(anchorEl)}
         onClose={handleMenuClose}
       >
-        <MenuItem onClick={handleMenuClose}>
+        <MenuItem onClick={() => {
+          setDetailsOrg(selectedOrg);
+          handleMenuClose();
+        }}>
           <Visibility sx={{ mr: 2 }} />
           View Details
         </MenuItem>

@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Box,
   Grid,
@@ -6,9 +6,12 @@ import {
   CardContent,
   Typography,
   Avatar,
+  Button,
   LinearProgress,
   Chip,
-  Button,
+  CircularProgress,
+  Snackbar,
+  Alert,
 } from '@mui/material';
 import {
   TrendingUp,
@@ -21,19 +24,26 @@ import { useAuth } from '../contexts/AuthContext';
 import { formatCurrency } from '../utils/formatters';
 import { USER_ROLES } from '../utils/constants';
 import { useNavigate } from 'react-router-dom';
+import { dashboardService } from '../services/dashboardService';
 
 const DashboardPage = () => {
   const { user, hasRole } = useAuth();
   const navigate = useNavigate();
+  const [stats, setStats] = useState({
+    totalDonations: 0,
+    activeCampaigns: 0,
+    totalVolunteers: 0,
+    organizationsHelped: 0,
+  });
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(null);
+  const [snackbar, setSnackbar] = useState({
+    open: false,
+    message: '',
+    severity: 'error'
+  });
 
-  // Mock data - replace with real API calls
-  const stats = {
-    totalDonations: 125000,
-    activeCampaigns: 15,
-    totalVolunteers: 240,
-    organizationsHelped: 8,
-  };
-
+  // Mock data - mantenemos tu estructura original para campaigns
   const recentCampaigns = [
     {
       id: 1,
@@ -61,6 +71,42 @@ const DashboardPage = () => {
     },
   ];
 
+  useEffect(() => {
+    const fetchStats = async () => {
+      try {
+        const { success, data, error } = await dashboardService.getStats();
+        
+        if (success) {
+          setStats({
+            totalDonations: data.totalDonations, // Valor real del backend
+            activeCampaigns: data.activeCampaigns,
+            totalVolunteers: data.totalVolunteers,
+            organizationsHelped: data.organizationsHelped,
+          });
+          setError(null);
+        } else {
+          setError(error);
+          setSnackbar({
+            open: true,
+            message: error,
+            severity: 'error'
+          });
+        }
+      } catch (err) {
+        setError('Failed to load dashboard data');
+        setSnackbar({
+          open: true,
+          message: 'Failed to load dashboard data',
+          severity: 'error'
+        });
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchStats();
+  }, []);
+
   const StatCard = ({ title, value, icon, color = 'primary' }) => (
     <Card sx={{ height: '100%' }}>
       <CardContent>
@@ -81,12 +127,48 @@ const DashboardPage = () => {
     </Card>
   );
 
+  const handleCloseSnackbar = () => {
+    setSnackbar(prev => ({ ...prev, open: false }));
+  };
+
+  if (loading) {
+    return (
+      <Box display="flex" justifyContent="center" alignItems="center" minHeight="70vh">
+        <CircularProgress size={80} thickness={4} />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <Box 
+        display="flex" 
+        justifyContent="center" 
+        alignItems="center" 
+        minHeight="40vh"
+        flexDirection="column"
+        textAlign="center"
+      >
+        <Typography variant="h6" color="error" gutterBottom>
+          ⚠️ Couldn't load dashboard data
+        </Typography>
+        <Typography sx={{ mb: 3 }}>{error}</Typography>
+        <Button
+          variant="contained"
+          onClick={() => window.location.reload()}
+        >
+          Try Again
+        </Button>
+      </Box>
+    );
+  }
+
   return (
     <Box>
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Box>
           <Typography variant="h4" component="h1" fontWeight="bold">
-            Welcome back, {user?.nombre}!
+            Bienvenido {user?.nombre}!!!
           </Typography>
           <Typography variant="body1" color="text.secondary" sx={{ mt: 1 }}>
             Here's what's happening with your donations and campaigns
@@ -108,7 +190,7 @@ const DashboardPage = () => {
       <Grid container spacing={3} sx={{ mb: 4 }}>
         <Grid item xs={12} sm={6} md={3}>
           <StatCard
-            title="Total Donations"
+            title="Total de Donaciones"
             value={stats.totalDonations}
             icon={<TrendingUp />}
             color="success"
@@ -116,7 +198,7 @@ const DashboardPage = () => {
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <StatCard
-            title="Active Campaigns"
+            title="Campañas Activas"
             value={stats.activeCampaigns}
             icon={<Campaign />}
             color="primary"
@@ -124,7 +206,7 @@ const DashboardPage = () => {
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <StatCard
-            title="Total Volunteers"
+            title="Total de Voluntarios"
             value={stats.totalVolunteers}
             icon={<Volunteer />}
             color="secondary"
@@ -132,7 +214,7 @@ const DashboardPage = () => {
         </Grid>
         <Grid item xs={12} sm={6} md={3}>
           <StatCard
-            title="Organizations Helped"
+            title="Organizaciones Ayudadas"
             value={stats.organizationsHelped}
             icon={<Business />}
             color="info"
@@ -140,6 +222,7 @@ const DashboardPage = () => {
         </Grid>
       </Grid>
 
+      {/* Sección de Campaigns (mantenida exactamente igual) */}
       <Card>
         <CardContent>
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 3 }}>
@@ -202,6 +285,22 @@ const DashboardPage = () => {
           </Grid>
         </CardContent>
       </Card>
+
+      {/* Snackbar para notificaciones */}
+      <Snackbar
+        open={snackbar.open}
+        autoHideDuration={6000}
+        onClose={handleCloseSnackbar}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'right' }}
+      >
+        <Alert 
+          onClose={handleCloseSnackbar} 
+          severity={snackbar.severity}
+          sx={{ width: '100%' }}
+        >
+          {snackbar.message}
+        </Alert>
+      </Snackbar>
     </Box>
   );
 };

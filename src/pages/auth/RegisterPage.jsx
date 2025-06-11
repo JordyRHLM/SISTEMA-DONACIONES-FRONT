@@ -87,20 +87,24 @@ const RegisterPage = () => {
     <Box
       sx={{
         minHeight: '100vh',
+        minWidth: '100vw', // Asegura que el fondo ocupe todo el ancho
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
         background: 'linear-gradient(135deg, #4CAF50 0%, #66BB6A 100%)',
-        p: 2,
+        p: { xs: 2, sm: 4 },
       }}
     >
       <Paper
         elevation={10}
         sx={{
-          p: 4,
-          maxWidth: 450,
-          width: '100%',
+          p: { xs: 3, sm: 4, md: 6 },
+          width: { xs: '100%', sm: '90%', md: '80%', lg: '70%', xl: '60%' },
+          maxWidth: { xs: '100%', sm: '100%', md: '1200px', lg: '1400px', xl: '1600px' },
+          mx: 'auto',
           borderRadius: 3,
+          boxSizing: 'border-box',
+          boxShadow: { xs: 3, md: 8 },
         }}
       >
         <Box sx={{ textAlign: 'center', mb: 3 }}>
