@@ -107,22 +107,6 @@ function App() {
                   </ProtectedRoute>
                 }
               />
-              <Route
-                path="/analytics"
-                element={
-                  <ProtectedRoute roles={[USER_ROLES.ADMIN, USER_ROLES.ORGANIZATION_OWNER]}>
-                    <Layout><AnalyticsPage /></Layout>
-                  </ProtectedRoute>
-                }
-              />
-              <Route
-                path="/settings"
-                element={
-                  <ProtectedRoute roles={[USER_ROLES.ADMIN]}>
-                    <Layout><SettingsPage /></Layout>
-                  </ProtectedRoute>
-                }
-              />
               
               {/* Rutas de Redirección y 404 */}
               <Route path="/" element={<Navigate to="/login" replace />} />

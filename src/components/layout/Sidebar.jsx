@@ -15,8 +15,6 @@ import {
   Campaign,
   VolunteerActivism as Volunteer,
   Business,
-  Analytics,
-  Settings,
   People,
 } from '@mui/icons-material';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -63,19 +61,7 @@ const Sidebar = ({ open, onClose }) => {
     icon: <People />,
     path: '/collaborations',
     roles: ['ADMIN', 'ORGANIZATION_OWNER'], // Admin y org owner
-  },
-  {
-    text: 'Analytics',
-    icon: <Analytics />,
-    path: '/analytics',
-    roles: ['ADMIN', 'ORGANIZATION_OWNER'], // Admin y org owner
-  },
-  {
-    text: 'Settings',
-    icon: <Settings />,
-    path: '/settings',
-    roles: ['ADMIN'], // Solo admin
-  },
+  }
 ];
 
   const handleNavigation = (path) => {
